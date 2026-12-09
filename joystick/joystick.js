@@ -24,6 +24,11 @@
       + '<div class="vjoy-arrow right"></div><div id="vjoy-knob"></div></div>';
     document.body.appendChild(zone);
 
+    // Zona flotante: tocar en cualquier punto libre hace aparecer ahí el joystick
+    const float = document.createElement('div');
+    float.id = 'vjoy-float';
+    document.body.appendChild(float);
+
     const base = zone.querySelector('#vjoy-base');
     const knob = zone.querySelector('#vjoy-knob');
 
@@ -74,12 +79,36 @@
       setDirection(horizontal ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
     };
 
+    const placeAt = (x, y) => {
+      const w = zone.offsetWidth;
+      const h = zone.offsetHeight;
+      const r = base.offsetWidth / 2 + 4;   // que la base quede visible entera
+      const cx = Math.min(Math.max(x, r), window.innerWidth - r);
+      const cy = Math.min(Math.max(y, r), window.innerHeight - r);
+      zone.style.left = `${cx - w / 2}px`;
+      zone.style.top = `${cy - h / 2}px`;
+      zone.style.bottom = 'auto';
+      zone.style.transform = 'none';
+    };
+    const resetPlace = () => {
+      zone.style.left = '';
+      zone.style.top = '';
+      zone.style.bottom = '';
+      zone.style.transform = '';
+    };
+
+    let captureEl = zone;
     const start = (e) => {
       if (activeId !== null) return;
       activeId = e.pointerId;
-      zone.setPointerCapture(e.pointerId);
+      captureEl = e.currentTarget;
+      if (captureEl === float) placeAt(e.clientX, e.clientY);
+      captureEl.setPointerCapture(e.pointerId);
       const r = base.getBoundingClientRect();
-      center = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      // En modo flotante el centro es el punto donde se apoya el dedo
+      center = captureEl === float
+        ? { x: e.clientX, y: e.clientY }
+        : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
       radius = r.width / 2;
       base.classList.add('active');
       update(e.clientX, e.clientY);
@@ -99,21 +128,39 @@
       activeId = null;
       clearInterval(repeatTimer);
       knob.style.transform = 'translate(-50%, -50%)';
+      resetPlace();
       base.classList.remove('active');
       setDirection(null);
     };
 
-    zone.addEventListener('pointerdown', start);
-    zone.addEventListener('pointermove', move);
-    zone.addEventListener('pointerup', end);
-    zone.addEventListener('pointercancel', end);
-    zone.addEventListener('lostpointercapture', end);
-
-    // Evita que el control por gestos original (en document) reciba estos toques
-    ['touchstart', 'touchmove', 'touchend'].forEach((t) => {
-      zone.addEventListener(t, (e) => { e.stopPropagation(); e.preventDefault(); },
-        { passive: false });
+    [zone, float].forEach((el) => {
+      el.addEventListener('pointerdown', start);
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+      el.addEventListener('lostpointercapture', end);
+      // Evita que el control por gestos original (en document) reciba estos toques
+      ['touchstart', 'touchmove', 'touchend'].forEach((t) => {
+        el.addEventListener(t, (ev) => { ev.stopPropagation(); ev.preventDefault(); },
+          { passive: false });
+      });
     });
+
+    // Coloca la zona flotante en el espacio libre (debajo o a la izquierda del juego)
+    window.vjoyLayoutFloat = () => {
+      const maze = document.getElementById('maze');
+      const bottomRow = document.getElementById('bottom-row');
+      if (!maze || !bottomRow) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      if (vh >= vw) {
+        const top = Math.ceil(bottomRow.getBoundingClientRect().bottom) + 4;
+        Object.assign(float.style, { left: '0px', top: `${top}px`, width: `${vw}px`, height: `${Math.max(0, vh - top)}px` });
+      } else {
+        const right = Math.floor(maze.getBoundingClientRect().left) - 4;
+        Object.assign(float.style, { left: '0px', top: '0px', width: `${Math.max(0, right)}px`, height: `${vh}px` });
+      }
+    };
 
     const show = () => document.body.classList.add('vjoy-visible');
     const startBtn = document.getElementById('game-start');

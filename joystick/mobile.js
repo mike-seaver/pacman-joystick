@@ -59,6 +59,7 @@
     ui.style.zoom = z.toFixed(3);
     // El padding también se escala con zoom: compensarlo
     ui.style.paddingTop = `${padTop / z}px`;
+    if (window.vjoyLayoutFloat) window.vjoyLayoutFloat();
   }
 
   // --- Pantalla encendida ---
@@ -125,3 +126,10 @@
     init();
   }
 }());
+
+// Modo sin conexión (solo en https o localhost)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
