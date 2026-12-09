@@ -18,6 +18,11 @@ pacman-js de Brent Ward (licencia MIT, ver LICENSE). Funciona sin internet.
   internet siempre carga la última versión.
 - `manifest.webmanifest` e `icons/`: se puede añadir a la pantalla de inicio como app.
 - Quitado el logo del autor. Los créditos y la licencia MIT original están en `LICENSE`.
+- Jugabilidad más fiel a la recreativa (en `app/scripts`, regenerado en `build/app.js`):
+  - Velocidades originales por nivel para Pac-Man y fantasmas (80/90/100 %...).
+  - Pac-Man se detiene 1 fotograma por punto y 3 por píldora de poder.
+  - Giro anticipado/tardío: puede girar unos píxeles antes o después del cruce.
+  - Corregido: al empezar partida nueva los fantasmas mantenían el nivel anterior.
 - `fonts/`: fuentes incluidas (ya no depende de Google Fonts).
 - Quitado Google Analytics.
 - `determineScale` deja hueco para el stick en vertical (`window.VJOY_RESERVE`).

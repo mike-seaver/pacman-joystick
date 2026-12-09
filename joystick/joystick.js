@@ -7,9 +7,9 @@
  *   que el giro "en espera" se aplique en cuanto haya hueco en el laberinto.
  */
 (function () {
-  const DEADZONE = 0.28;      // fracción del radio sin respuesta
+  const DEADZONE = 0.18;      // fracción del radio sin respuesta
   const REPEAT_MS = 90;       // reenvío de la dirección mientras se mantiene
-  const HYSTERESIS = 0.15;    // evita parpadeo en las diagonales
+  const HYSTERESIS = 0.08;    // evita parpadeo en las diagonales
 
   function isTouchDevice() {
     return ('ontouchstart' in window) || navigator.maxTouchPoints > 0
@@ -48,7 +48,7 @@
       base.dataset.dir = dir || '';
       if (dir) {
         send(dir);
-        if (navigator.vibrate) navigator.vibrate(8);
+        if (navigator.vibrate) navigator.vibrate(6);
       }
     };
 

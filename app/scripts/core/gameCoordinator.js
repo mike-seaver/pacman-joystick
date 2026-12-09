@@ -446,6 +446,8 @@ class GameCoordinator {
         this.level,
         new CharacterUtil(this.scaledTileSize),
       );
+      this.pacman.isFrightActive = () => this.ghosts
+        && this.ghosts.some((ghost) => ghost.mode === 'scared');
       this.fruit = new Pickup(
         'fruit',
         this.scaledTileSize,
@@ -476,8 +478,11 @@ class GameCoordinator {
       this.soundManager = new SoundManager();
       this.setUiDimensions();
     } else {
+      this.pacman.level = this.level;
       this.pacman.reset();
       this.ghosts.forEach((ghost) => {
+        const ghostRef = ghost;
+        ghostRef.level = this.level;
         ghost.reset(true);
       });
       this.pickups.forEach((pickup) => {

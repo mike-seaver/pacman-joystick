@@ -5,6 +5,13 @@ class Pacman {
     this.characterUtil = characterUtil;
     this.animationTarget = document.getElementById('pacman');
     this.pacmanArrow = document.getElementById('pacman-arrow');
+    this.level = 1;
+
+    // Como en la recreativa: se detiene 1 fotograma (1/60 s) por punto
+    // y 3 fotogramas por píldora de poder
+    this.eatPauseMs = 0;
+    window.addEventListener('dotEaten', () => { this.eatPauseMs += 1000 / 60; });
+    window.addEventListener('powerUp', () => { this.eatPauseMs += 2000 / 60; });
 
     this.reset();
   }
@@ -13,6 +20,8 @@ class Pacman {
    * Rests the character to its default state
    */
   reset() {
+    this.eatPauseMs = 0;
+    this.cornering = null;
     this.setMovementStats(this.scaledTileSize);
     this.setSpriteAnimationStats();
     this.setStyleMeasurements(this.scaledTileSize, this.spriteFrames);
@@ -87,9 +96,78 @@ class Pacman {
    * @param {number} scaledTileSize - The dimensions of a single tile
    */
   calculateVelocityPerMs(scaledTileSize) {
-    // In the original game, Pacman moved at 11 tiles per second.
-    const velocityPerSecond = scaledTileSize * 11;
-    return velocityPerSecond / 1000;
+    // Velocidad máxima de la recreativa: 75.75757625 px/s con casillas de 8 px
+    this.maxVelocityPerMs = (scaledTileSize * (75.75757625 / 8)) / 1000;
+    return this.maxVelocityPerMs * this.speedFractions().normal;
+  }
+
+  /**
+   * Fracción de la velocidad máxima según el nivel (tabla de la recreativa)
+   */
+  speedFractions() {
+    const { level } = this;
+    if (level <= 1) return { normal: 0.8, fright: 0.9 };
+    if (level <= 4) return { normal: 0.9, fright: 0.95 };
+    if (level <= 20) return { normal: 1, fright: 1 };
+    return { normal: 0.9, fright: 0.9 };
+  }
+
+  /**
+   * Giro anticipado / tardío ("cornering"): si se pide un giro perpendicular cerca
+   * del centro de un cruce, Pac-Man corta la esquina en diagonal en lugar de
+   * tener que llegar exactamente al centro de la casilla.
+   */
+  tryStartCornering(gridPosition) {
+    const util = this.characterUtil;
+    const dirs = util.directions;
+    const horizontal = (d) => d === dirs.left || d === dirs.right;
+    if (horizontal(this.direction) === horizontal(this.desiredDirection)) return false;
+
+    const axis = horizontal(this.direction) ? 'x' : 'y';
+    const other = axis === 'x' ? 'y' : 'x';
+    const center = Math.round(gridPosition[axis]);
+    const offset = gridPosition[axis] - center;
+    const TOLERANCE = 0.45; // ~3-4 px de 8, como la recreativa
+    if (Math.abs(offset) < 1e-9 || Math.abs(offset) > TOLERANCE) return false;
+    if (Math.abs(gridPosition[other] - Math.round(gridPosition[other])) > 1e-6) return false;
+
+    const cell = { x: Math.round(gridPosition.x), y: Math.round(gridPosition.y) };
+    cell[axis] = center;
+    const step = {
+      [dirs.up]: { x: 0, y: -1 },
+      [dirs.down]: { x: 0, y: 1 },
+      [dirs.left]: { x: -1, y: 0 },
+      [dirs.right]: { x: 1, y: 0 },
+    }[this.desiredDirection];
+    const row = this.mazeArray[cell.y + step.y];
+    const value = row && row[cell.x + step.x];
+    if (value === undefined || value === 'X') return false;
+
+    this.cornering = {
+      prop: axis === 'x' ? 'left' : 'top',
+      target: (center - 0.5) * this.scaledTileSize,
+    };
+    this.direction = this.desiredDirection;
+    this.setSpriteSheet(this.direction);
+    return true;
+  }
+
+  handleCorneringMovement(elapsedMs) {
+    const util = this.characterUtil;
+    const newPosition = { ...this.position };
+    const distance = this.velocityPerMs * elapsedMs;
+    newPosition[util.getPropertyToChange(this.direction)]
+      += util.getVelocity(this.direction, this.velocityPerMs) * elapsedMs;
+
+    const { prop, target } = this.cornering;
+    const diff = target - newPosition[prop];
+    if (Math.abs(diff) <= distance) {
+      newPosition[prop] = target;
+      this.cornering = null;
+    } else {
+      newPosition[prop] += Math.sign(diff) * distance;
+    }
+    return newPosition;
   }
 
   /**
@@ -235,15 +313,29 @@ class Pacman {
   update(elapsedMs) {
     this.oldPosition = { ...this.position };
 
-    if (this.moving) {
+    // Velocidad según nivel y si los fantasmas están asustados
+    const fractions = this.speedFractions();
+    const frightened = this.isFrightActive ? this.isFrightActive() : false;
+    this.velocityPerMs = this.maxVelocityPerMs * (frightened ? fractions.fright : fractions.normal);
+
+    let moveMs = elapsedMs;
+    if (this.moving && this.eatPauseMs > 0) {
+      const used = Math.min(this.eatPauseMs, moveMs);
+      this.eatPauseMs -= used;
+      moveMs -= used;
+    }
+
+    if (this.moving && moveMs > 0) {
       const gridPosition = this.characterUtil.determineGridPosition(this.position, this.scaledTileSize);
 
-      if (JSON.stringify(this.position) === JSON.stringify(
+      if (this.cornering || this.tryStartCornering(gridPosition)) {
+        this.position = this.handleCorneringMovement(moveMs);
+      } else if (JSON.stringify(this.position) === JSON.stringify(
         this.characterUtil.snapToGrid(gridPosition, this.direction, this.scaledTileSize),
       )) {
-        this.position = this.handleSnappedMovement(elapsedMs);
+        this.position = this.handleSnappedMovement(moveMs);
       } else {
-        this.position = this.handleUnsnappedMovement(gridPosition, elapsedMs);
+        this.position = this.handleUnsnappedMovement(gridPosition, moveMs);
       }
 
       this.position = this.characterUtil.handleWarp(this.position, this.scaledTileSize, this.mazeArray);

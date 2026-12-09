@@ -39,49 +39,53 @@ body.vjoy-force.vjoy-visible #vjoy-float {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(33, 33, 255, 0.10) 0%, rgba(33, 33, 255, 0.22) 70%);
-  border: 3px solid rgba(33, 33, 255, 0.85);
-  box-shadow: 0 0 18px rgba(33, 33, 255, 0.45), inset 0 0 22px rgba(0, 0, 0, 0.6);
-  transition: opacity 0.15s;
-  opacity: 0.75;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid rgba(110, 110, 255, 0.28);
+  transition: opacity 0.2s, border-color 0.2s;
+  opacity: 0.7;
 }
-#vjoy-base.active { opacity: 1; }
+#vjoy-base.active {
+  opacity: 1;
+  border-color: rgba(110, 110, 255, 0.5);
+}
 
 #vjoy-knob {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 42%;
-  height: 42%;
+  width: 40%;
+  height: 40%;
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 38% 35%, #fff59d 0%, #ffeb3b 45%, #c8a800 100%);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 10px rgba(255, 235, 59, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-sizing: border-box;
   pointer-events: none;
+  transition: background-color 0.15s, border-color 0.15s;
 }
-#vjoy-base:not(.active) #vjoy-knob { transition: transform 0.12s ease-out; }
+#vjoy-base.active #vjoy-knob {
+  background: rgba(255, 225, 60, 0.28);
+  border-color: rgba(255, 225, 60, 0.55);
+}
+#vjoy-base:not(.active) #vjoy-knob { transition: transform 0.12s ease-out, background-color 0.15s; }
 
 .vjoy-arrow {
   position: absolute;
   width: 0;
   height: 0;
-  border: 9px solid transparent;
-  opacity: 0.55;
+  border: 7px solid transparent;
+  opacity: 0.18;
   transition: opacity 0.1s;
 }
-.vjoy-arrow.up    { top: 7%;    left: 50%; transform: translateX(-50%); border-bottom: 12px solid #fff; border-top-width: 0; }
-.vjoy-arrow.down  { bottom: 7%; left: 50%; transform: translateX(-50%); border-top: 12px solid #fff; border-bottom-width: 0; }
-.vjoy-arrow.left  { left: 7%;   top: 50%;  transform: translateY(-50%); border-right: 12px solid #fff; border-left-width: 0; }
-.vjoy-arrow.right { right: 7%;  top: 50%;  transform: translateY(-50%); border-left: 12px solid #fff; border-right-width: 0; }
+.vjoy-arrow.up    { top: 8%;    left: 50%; transform: translateX(-50%); border-bottom: 9px solid #fff; border-top-width: 0; }
+.vjoy-arrow.down  { bottom: 8%; left: 50%; transform: translateX(-50%); border-top: 9px solid #fff; border-bottom-width: 0; }
+.vjoy-arrow.left  { left: 8%;   top: 50%;  transform: translateY(-50%); border-right: 9px solid #fff; border-left-width: 0; }
+.vjoy-arrow.right { right: 8%;  top: 50%;  transform: translateY(-50%); border-left: 9px solid #fff; border-right-width: 0; }
 
 #vjoy-base[data-dir="up"] .vjoy-arrow.up,
 #vjoy-base[data-dir="down"] .vjoy-arrow.down,
 #vjoy-base[data-dir="left"] .vjoy-arrow.left,
-#vjoy-base[data-dir="right"] .vjoy-arrow.right { opacity: 1; }
-#vjoy-base[data-dir="up"] .vjoy-arrow.up    { border-bottom-color: #ffeb3b; }
-#vjoy-base[data-dir="down"] .vjoy-arrow.down { border-top-color: #ffeb3b; }
-#vjoy-base[data-dir="left"] .vjoy-arrow.left { border-right-color: #ffeb3b; }
-#vjoy-base[data-dir="right"] .vjoy-arrow.right { border-left-color: #ffeb3b; }
+#vjoy-base[data-dir="right"] .vjoy-arrow.right { opacity: 0.6; }
 
 /* Vertical: el laberinto sube y el joystick queda debajo */
 @media (orientation: portrait) {

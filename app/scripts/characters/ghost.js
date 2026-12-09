@@ -48,20 +48,25 @@ class Ghost {
    * @param {('inky'|'blinky'|'pinky'|'clyde')} name - The name of the current ghost
    */
   setMovementStats(pacman, name, level) {
-    const pacmanSpeed = pacman.velocityPerMs;
-    const levelAdjustment = level / 100;
+    // Velocidades de la recreativa, en fracción de la velocidad máxima
+    const max = pacman.maxVelocityPerMs || pacman.velocityPerMs;
+    let band = 3;
+    if (level <= 1) band = 0;
+    else if (level <= 4) band = 1;
+    else if (level <= 20) band = 2;
+    const pick = (table) => max * table[band];
 
-    this.slowSpeed = pacmanSpeed * (0.75 + levelAdjustment);
-    this.mediumSpeed = pacmanSpeed * (0.875 + levelAdjustment);
-    this.fastSpeed = pacmanSpeed * (1 + levelAdjustment);
+    this.slowSpeed = pick([0.75, 0.85, 0.95, 0.95]); // normal
+    this.mediumSpeed = pick([0.8, 0.9, 1, 1]); // "Elroy" 1 (Blinky)
+    this.fastSpeed = pick([0.85, 0.95, 1.05, 1.05]); // "Elroy" 2 (Blinky)
 
     if (!this.defaultSpeed) {
       this.defaultSpeed = this.slowSpeed;
     }
 
-    this.scaredSpeed = pacmanSpeed * 0.5;
-    this.transitionSpeed = pacmanSpeed * 0.4;
-    this.eyeSpeed = pacmanSpeed * 2;
+    this.scaredSpeed = pick([0.5, 0.55, 0.6, 0.6]);
+    this.transitionSpeed = pick([0.4, 0.45, 0.5, 0.5]); // túnel y casa
+    this.eyeSpeed = max * 2;
 
     this.velocityPerMs = this.defaultSpeed;
     this.moving = false;
