@@ -12,8 +12,6 @@ pacman-js de Brent Ward (licencia MIT, ver LICENSE). Funciona sin internet.
 - `joystick/mobile.js`: el juego se amplía para llenar la pantalla, pantalla completa
   al pulsar PLAY (Android), pantalla siempre encendida mientras juegas y pausa
   automática al salir de la app.
-- Joystick flotante: toca en cualquier punto libre (debajo del laberinto en vertical,
-  a la izquierda en horizontal) y el joystick aparece bajo el dedo.
 - `sw.js`: modo sin conexión. Tras abrirlo una vez, funciona sin internet; con
   internet siempre carga la última versión.
 - `manifest.webmanifest` e `icons/`: se puede añadir a la pantalla de inicio como app.

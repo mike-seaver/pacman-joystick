@@ -17,22 +17,10 @@
 }
 
 html.vjoy-touch body.vjoy-visible #vjoy-zone,
-body.vjoy-force.vjoy-visible #vjoy-zone,
-html.vjoy-touch body.vjoy-visible #vjoy-float,
-body.vjoy-force.vjoy-visible #vjoy-float {
+body.vjoy-force.vjoy-visible #vjoy-zone {
   display: block;
 }
 
-/* Área invisible donde se puede tocar para que aparezca el joystick */
-#vjoy-float {
-  display: none;
-  position: fixed;
-  z-index: 49;
-  touch-action: none;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
 
 #vjoy-base {
   position: relative;

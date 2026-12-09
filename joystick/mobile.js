@@ -59,7 +59,6 @@
     ui.style.zoom = z.toFixed(3);
     // El padding también se escala con zoom: compensarlo
     ui.style.paddingTop = `${padTop / z}px`;
-    if (window.vjoyLayoutFloat) window.vjoyLayoutFloat();
   }
 
   // --- Pantalla encendida ---
