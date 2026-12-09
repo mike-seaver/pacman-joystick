@@ -1,0 +1,93 @@
+/* Joystick virtual: oculto por defecto, visible en táctil tras pulsar PLAY */
+#vjoy-zone {
+  display: none;
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(46vw, 210px);
+  height: min(46vw, 210px);
+  padding: 22px;            /* zona de toque algo mayor que la base */
+  box-sizing: content-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html.vjoy-touch body.vjoy-visible #vjoy-zone,
+body.vjoy-force.vjoy-visible #vjoy-zone {
+  display: block;
+}
+
+#vjoy-base {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(33, 33, 255, 0.10) 0%, rgba(33, 33, 255, 0.22) 70%);
+  border: 3px solid rgba(33, 33, 255, 0.85);
+  box-shadow: 0 0 18px rgba(33, 33, 255, 0.45), inset 0 0 22px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.15s;
+  opacity: 0.75;
+}
+#vjoy-base.active { opacity: 1; }
+
+#vjoy-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 38% 35%, #fff59d 0%, #ffeb3b 45%, #c8a800 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), 0 0 10px rgba(255, 235, 59, 0.35);
+  pointer-events: none;
+}
+#vjoy-base:not(.active) #vjoy-knob { transition: transform 0.12s ease-out; }
+
+.vjoy-arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+  opacity: 0.55;
+  transition: opacity 0.1s;
+}
+.vjoy-arrow.up    { top: 7%;    left: 50%; transform: translateX(-50%); border-bottom: 12px solid #fff; border-top-width: 0; }
+.vjoy-arrow.down  { bottom: 7%; left: 50%; transform: translateX(-50%); border-top: 12px solid #fff; border-bottom-width: 0; }
+.vjoy-arrow.left  { left: 7%;   top: 50%;  transform: translateY(-50%); border-right: 12px solid #fff; border-left-width: 0; }
+.vjoy-arrow.right { right: 7%;  top: 50%;  transform: translateY(-50%); border-left: 12px solid #fff; border-right-width: 0; }
+
+#vjoy-base[data-dir="up"] .vjoy-arrow.up,
+#vjoy-base[data-dir="down"] .vjoy-arrow.down,
+#vjoy-base[data-dir="left"] .vjoy-arrow.left,
+#vjoy-base[data-dir="right"] .vjoy-arrow.right { opacity: 1; }
+#vjoy-base[data-dir="up"] .vjoy-arrow.up    { border-bottom-color: #ffeb3b; }
+#vjoy-base[data-dir="down"] .vjoy-arrow.down { border-top-color: #ffeb3b; }
+#vjoy-base[data-dir="left"] .vjoy-arrow.left { border-right-color: #ffeb3b; }
+#vjoy-base[data-dir="right"] .vjoy-arrow.right { border-left-color: #ffeb3b; }
+
+/* Vertical: el laberinto sube y el joystick queda debajo */
+@media (orientation: portrait) {
+  html.vjoy-touch body.vjoy-visible .game-ui,
+  body.vjoy-force.vjoy-visible .game-ui {
+    justify-content: flex-start;
+    padding-top: 56px;
+  }
+}
+
+/* Horizontal: joystick en la esquina inferior izquierda, junto al laberinto */
+@media (orientation: landscape) {
+  #vjoy-zone {
+    left: max(18px, env(safe-area-inset-left));
+    transform: none;
+    width: min(34vh, 170px);
+    height: min(34vh, 170px);
+  }
+}
+
+/* Evita el menú contextual / selección al mantener pulsado en móvil */
+html.vjoy-touch body { -webkit-user-select: none; user-select: none; }
