@@ -107,3 +107,12 @@ html.vjoy-touch .header-buttons button .material-icons { font-size: 28px; }
 
 /* Sin logo: botones de pausa y sonido a la derecha */
 .header-buttons { justify-content: flex-end; }
+
+/* Zona táctil ampliada: el joystick responde también un poco fuera del círculo
+   (sin cambiar su tamaño visible ni el espacio que ocupa) */
+#vjoy-zone::before {
+  content: '';
+  position: absolute;
+  inset: -34px;
+  border-radius: 50%;
+}

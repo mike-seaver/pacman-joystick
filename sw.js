@@ -1,6 +1,6 @@
 // Modo sin conexión: guarda el juego en el móvil.
 // Con internet siempre intenta la versión más nueva; sin internet usa la copia guardada.
-const CACHE = 'pacman-joystick-v4';
+const CACHE = 'pacman-joystick-v5';
 const FILES = [
   "./",
   "index.html",
