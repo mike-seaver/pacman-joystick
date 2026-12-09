@@ -91,3 +91,11 @@ body.vjoy-force.vjoy-visible #vjoy-zone {
 
 /* Evita el menú contextual / selección al mantener pulsado en móvil */
 html.vjoy-touch body { -webkit-user-select: none; user-select: none; }
+
+/* Cabecera compacta en pantallas táctiles: logo del autor y botones más pequeños */
+html.vjoy-touch .header-buttons {
+  padding: max(10px, env(safe-area-inset-top)) 14px 0;
+  width: calc(100vw - 28px);
+}
+html.vjoy-touch .header-buttons img { height: 1.1rem; opacity: 0.8; }
+html.vjoy-touch .header-buttons button .material-icons { font-size: 28px; }
