@@ -72,10 +72,10 @@ body.vjoy-force.vjoy-visible #vjoy-zone {
 
 /* Vertical: el laberinto sube y el joystick queda debajo */
 @media (orientation: portrait) {
-  html.vjoy-touch body.vjoy-visible .game-ui,
-  body.vjoy-force.vjoy-visible .game-ui {
+  html.vjoy-touch .game-ui,
+  body.vjoy-force .game-ui {
     justify-content: flex-start;
-    padding-top: 56px;
+    box-sizing: border-box;
   }
 }
 
@@ -96,6 +96,9 @@ html.vjoy-touch body { -webkit-user-select: none; user-select: none; }
 html.vjoy-touch .header-buttons {
   padding: max(10px, env(safe-area-inset-top)) 14px 0;
   width: calc(100vw - 28px);
+  justify-content: flex-end;
 }
-html.vjoy-touch .header-buttons img { height: 1.1rem; opacity: 0.8; }
 html.vjoy-touch .header-buttons button .material-icons { font-size: 28px; }
+
+/* Sin logo: botones de pausa y sonido a la derecha */
+.header-buttons { justify-content: flex-end; }

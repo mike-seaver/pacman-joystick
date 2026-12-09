@@ -9,6 +9,11 @@ pacman-js de Brent Ward (licencia MIT, ver LICENSE). Funciona sin internet.
   - Vertical: el laberinto sube y el stick queda debajo.
   - Horizontal: el stick va a la esquina inferior izquierda.
   - Zona muerta central, histéresis en diagonales y vibración breve al cambiar de dirección.
+- `joystick/mobile.js`: el juego se amplía para llenar la pantalla, pantalla completa
+  al pulsar PLAY (Android), pantalla siempre encendida mientras juegas y pausa
+  automática al salir de la app.
+- `manifest.webmanifest` e `icons/`: se puede añadir a la pantalla de inicio como app.
+- Quitado el logo del autor. Los créditos y la licencia MIT original están en `LICENSE`.
 - `fonts/`: fuentes incluidas (ya no depende de Google Fonts).
 - Quitado Google Analytics.
 - `determineScale` deja hueco para el stick en vertical (`window.VJOY_RESERVE`).
